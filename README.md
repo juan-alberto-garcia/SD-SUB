@@ -59,7 +59,7 @@ La estructura prevista contempla:
 
 - `SD-SUB-Web/`: aplicación web y Servlets.
 - `SD-SUB-Servicio/`: servicio auxiliar Java.
-- `BaseDatos/scripts/`: creación y configuración de la base de datos.
+- `BaseDatos/`: scripts de creación y configuración de la base de datos.
 - `Documentacion/`: documentación técnica.
 - `Pruebas/`: verificaciones del sistema.
 
@@ -69,16 +69,22 @@ Las imágenes de referencia del proyecto se guardarán en `Documentacion/imagene
 
 ## Diseño e interfaz
 
-### Maqueta de referencia
+### Maqueta inicial
 
-![Maqueta inicial](Documentacion/imagenes/maqueta.png)
+Representación del diseño y la arquitectura propuesta
+para el sistema distribuido de subastas.
 
-### Primera implementación
+![Maqueta inicial](Documentacion/imagenes/Maqueta.png)
+
+### Interfaz inicial
+
+Primera implementación de la interfaz web mediante
+HTML5 y CSS3, desplegada en Apache Tomcat.
 
 ![Interfaz inicial](Documentacion/imagenes/interfaz.jpg)
 
-- `maqueta-inicial.png` corresponde a la maqueta propuesta.
-- `interfaz-inicial.png` corresponde a la captura de la primera versión funcional de SD-SUB ejecutada en Tomcat.
+- `Maqueta.png` corresponde a la maqueta propuesta.
+- `interfaz.jpg` corresponde a la captura de la primera versión funcional de SD-SUB ejecutada en Tomcat.
 
 ## Base de datos
 
