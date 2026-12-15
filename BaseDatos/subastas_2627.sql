@@ -1,0 +1,8 @@
+SELECT
+    TABLE_NAME AS tabla,
+    COLUMN_NAME AS columna,
+    REFERENCED_TABLE_NAME AS tabla_referenciada,
+    REFERENCED_COLUMN_NAME AS columna_referenciada
+FROM information_schema.KEY_COLUMN_USAGE
+WHERE TABLE_SCHEMA = 'subastas_2627'
+AND REFERENCED_TABLE_NAME IS NOT NULL;

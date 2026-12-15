@@ -63,6 +63,48 @@ La estructura prevista contempla:
 - `Documentacion/`: documentación técnica.
 - `Pruebas/`: verificaciones del sistema.
 
+## Diseño e interfaz
+
+Las imágenes de referencia del proyecto se guardarán en `Documentacion/imagenes/`.
+
+## Diseño e interfaz
+
+### Maqueta de referencia
+
+![Maqueta inicial](Documentacion/imagenes/maqueta.png)
+
+### Primera implementación
+
+![Interfaz inicial](Documentacion/imagenes/interfaz.jpg)
+
+- `maqueta-inicial.png` corresponde a la maqueta propuesta.
+- `interfaz-inicial.png` corresponde a la captura de la primera versión funcional de SD-SUB ejecutada en Tomcat.
+
+## Base de datos
+
+El sistema utiliza MySQL como gestor de base de datos relacional para el almacenamiento de la información.
+
+### Tablas
+
+| Tabla | Descripción |
+|---|---|
+| participantes | Registro de compradores y proveedores. |
+| lotes_subasta | Información de los artículos en subasta. |
+| pujas | Registro de las ofertas realizadas. |
+| transacciones_cierre | Resultados y adjudicaciones de las subastas. |
+
+### Diagrama entidad-relación
+
+![Diagrama entidad-relación](Documentacion/imagenes/diagrama-er.png)
+
+### Script de creación
+
+El siguiente archivo contiene las instrucciones SQL para
+crear la base de datos, sus tablas y restricciones de integridad.
+
+[Script SQL](BaseDatos/subastas_2627.sql)
+
+
 ## Desarrollo
 
 El proyecto se desarrolla por módulos. Cada funcionalidad se implementa, prueba y documenta.
