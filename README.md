@@ -67,8 +67,6 @@ La estructura prevista contempla:
 
 Las imágenes de referencia del proyecto se guardarán en `Documentacion/imagenes/`.
 
-## Diseño e interfaz
-
 ### Maqueta inicial
 
 Representación del diseño y la arquitectura propuesta

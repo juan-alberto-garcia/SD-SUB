@@ -1,44 +1,46 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SD-SUB | Subastas en línea</title>
-    <link rel="stylesheet" href="css/estilos.css">
-</head>
-<body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>SD-SUB | Subastas en línea</title>
+        <link rel="stylesheet" href="css/estilos.css">
+    </head>
+    
+    <body>
 
-    <!-- Encabezado -->
-    <div id="divH">
-        <h1>SD-SUB</h1>
-        <p>Sistema de Subastas y Licitaciones</p>
-    </div>
-
-    <!-- Estructura principal -->
-    <div id="contenedor">
-
-        <!-- Menú lateral -->
-        <div id="divM">
-            <h2>Menú</h2>
-
-            <nav>
-                <a href="index.html">Lotes de subasta</a>
-                <a href="estado.html">Estado de los servicios</a>
-            </nav>
+        <!-- Encabezado -->
+        <div id="divH">
+            <h1>SD-SUB</h1>
+            <p>Sistema de Subastas y Licitaciones</p>
         </div>
 
-        <!-- Contenido principal -->
-        <div id="divC">
-            <h2>Lotes de subasta</h2>
-            <p>Bienvenido a SD-SUB.</p>
+        <!-- Estructura principal -->
+        <div id="contenedor">
+
+            <!-- Menú lateral -->
+            <div id="divM">
+                <h2>Menú</h2>
+
+                <nav>
+                    <a href="index.html">Lotes de subasta</a>
+                    <a href="estado.html">Estado de los servicios</a>
+                </nav>
+            </div>
+
+            <!-- Contenido principal -->
+            <div id="divC">
+                <h2>Lotes de subasta</h2>
+
+                <div id="listaLotes"></div>
+            </div>
         </div>
 
-    </div>
+        <!-- Pie de página -->
+        <div id="divF">
+            <p>Sistema de subastas y licitaciones en línea</p>
+        </div>
 
-    <!-- Pie de página -->
-    <div id="divF">
-        <p>Sistema de subastas y licitaciones en línea</p>
-    </div>
-
-</body>
+    </body>
+    <script src="js/lotes.js"></script>
 </html>

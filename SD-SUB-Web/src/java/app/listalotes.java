@@ -18,6 +18,10 @@ import java.sql.Statement;
 import java.sql.ResultSet;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import bean.Lote;
+import com.google.gson.Gson;
+import java.util.ArrayList;
+
 /**
  *
  * @author juana
@@ -36,41 +40,66 @@ public class listalotes extends HttpServlet {
      */
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
+        //Se le indica al navegador que recibirá información en formato JSON
+        response.setContentType("application/json;charset=UTF-8");
 
-try (PrintWriter out = response.getWriter()) {
+        try (PrintWriter out = response.getWriter()) {
 
-    // Carga el Driver de MySQL
-    Class.forName("com.mysql.cj.jdbc.Driver");
+            // Carga el Driver de MySQL
+            Class.forName("com.mysql.cj.jdbc.Driver");
 
-    // Datos de conexión LOCAL
-    String IP = "127.0.0.1";
-    String USUARIO = "sd_sub_app";
-    String PWD = System.getenv("SDSUB_DB_CONTRASENA");
-    String PUERTO = "3306";
-    String nBDD = "subastas_2627";
+            // Datos de conexión LOCAL
+            String IP = "127.0.0.1";
+            String USUARIO = "sd_sub_app";
+            String PWD = System.getenv("SDSUB_DB_CONTRASENA");
+            String PUERTO = "3306";
+            String nBDD = "subastas_2627";
 
-    String CADENA_CONEX = "jdbc:mysql://" + IP
-            + ":" + PUERTO + "/" + nBDD;
+            String CADENA_CONEX = "jdbc:mysql://" + IP
+                    + ":" + PUERTO + "/" + nBDD;
 
-    // Establecer la conexión
-    try (Connection conn = DriverManager.getConnection(
-            CADENA_CONEX, USUARIO, PWD)) {
+            // Establecer la conexión
+            try (Connection conn = DriverManager.getConnection(
+                    CADENA_CONEX, USUARIO, PWD)) {
 
-        out.println("<h1>Conexion exitosa con MySQL</h1>");
+                // Consulta de los lotes de subasta
+                String query = "SELECT * FROM lotes_subasta ORDER BY id_lote";
+                ArrayList<Lote> lotes = new ArrayList<>();
+                Gson gson = new Gson();
 
-    } catch (SQLException ex) {
+                try (Statement stm = conn.createStatement(); ResultSet rst = stm.executeQuery(query)) {
 
-        Logger.getLogger(listalotes.class.getName())
-                .log(Level.SEVERE, null, ex);
+                    while (rst.next()) {
 
-        response.setStatus(500);
-        out.println("<h1>Error de conexion</h1>");
-    }
+                        Lote L = new Lote();
 
-} catch (ClassNotFoundException ex) {
+                        L.setId_lote(rst.getInt("id_lote"));
+                        L.setId_proveedor(rst.getInt("id_proveedor"));
+                        L.setNombre(rst.getString("nombre"));
+                        L.setDescripcion(rst.getString("descripcion"));
+                        L.setPrecio_inicial(rst.getBigDecimal("precio_inicial"));
+                        L.setFecha_inicio(rst.getString("fecha_inicio"));
+                        L.setFecha_fin(rst.getString("fecha_fin"));
+                        L.setEstado(rst.getString("estado"));
 
-    throw new ServletException("Driver no encontrado", ex);
+                        lotes.add(L);
+                    }
+                }
+                // Convertir la lista de lotes a JSON
+                out.print(gson.toJson(lotes));
+
+            } catch (SQLException ex) {
+
+                Logger.getLogger(listalotes.class.getName())
+                        .log(Level.SEVERE, null, ex);
+
+                response.setStatus(500);
+                out.print("{\"error\":\"Error al consultar los lotes\"}");
+            }
+
+        } catch (ClassNotFoundException ex) {
+
+            throw new ServletException("Driver no encontrado", ex);
         }
     }
 

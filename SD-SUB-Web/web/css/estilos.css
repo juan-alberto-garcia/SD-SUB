@@ -108,3 +108,45 @@ body {
         width: 100%;
     }
 }
+/* Listado de lotes */
+
+.producto {
+    background-color: #fff8f0;
+    border: 1px solid #c9ad91;
+    border-radius: 6px;
+    padding: 18px;
+    margin-bottom: 20px;
+}
+
+.producto h3 {
+    margin-top: 0;
+    font-size: 22px;
+}
+
+.producto p {
+    margin: 8px 0;
+}
+
+.precio {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* Estados de los lotes */
+
+.estado {
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.abierto {
+    color: #237a32;
+}
+
+.cerrado {
+    color: #b32626;
+}
+
+.programado {
+    color: #175da8;
+}
