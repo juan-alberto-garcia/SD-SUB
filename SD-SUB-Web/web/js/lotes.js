@@ -1,6 +1,6 @@
 /*
- * Sistema de Subastas y Licitaciones
- * Operaciones CRUD de lotes mediante Fetch.
+ * Operaciones CRUD de lotes de subasta.
+ * Comunicación con los Servlets mediante Fetch.
  */
 
 // Consultar los lotes registrados
@@ -20,31 +20,36 @@ async function listarLotes() {
         // Convertir la respuesta JSON
         const lotes = await respuesta.json();
 
-        // Limpiar el listado anterior
+        // Limpiar los registros anteriores
         contenedor.replaceChildren();
 
-        // Verificar si existen registros
+        // Verificar si existen lotes
         if (lotes.length === 0) {
+
             contenedor.textContent = "No hay lotes registrados.";
             return;
         }
 
-        // Recorrer los lotes recuperados
+        // Recorrer los lotes obtenidos
         for (const lote of lotes) {
 
             const producto = document.createElement("div");
+
             producto.className = "producto";
 
-            // Nombre del producto
+            // Nombre del lote
             const nombre = document.createElement("h3");
+
             nombre.textContent = lote.nombre;
 
             // Descripción del producto
             const descripcion = document.createElement("p");
+
             descripcion.textContent = lote.descripcion;
 
             // Precio inicial en moneda mexicana
             const precio = document.createElement("p");
+
             precio.className = "precio";
 
             precio.textContent = "Precio inicial: " +
@@ -55,43 +60,55 @@ async function listarLotes() {
 
             // Fecha de apertura
             const inicio = document.createElement("p");
+
             inicio.textContent = "Fecha de apertura: "
                     + lote.fecha_inicio;
 
             // Fecha de cierre
             const fin = document.createElement("p");
+
             fin.textContent = "Fecha de cierre: "
                     + lote.fecha_fin;
 
             // Estado de la subasta
             const estado = document.createElement("p");
+
             estado.className = "estado " + lote.estado;
+
             estado.textContent = "Estado: " + lote.estado;
 
             // Agregar la información al producto
             producto.append(nombre, descripcion, precio,
                     inicio, fin, estado);
 
-            // Solamente los lotes programados del proveedor
-            // de prueba pueden modificarse o eliminarse
+            // Mostrar las opciones únicamente al proveedor
+            // propietario de un lote programado
             if (lote.estado === "programado"
-                    && lote.id_proveedor === 1) {
+                    && esProveedor()
+                    && lote.id_proveedor
+                    === participanteActual.id_participante) {
 
-                // Crear botón para modificar
+                // Botón para modificar
                 const editar = document.createElement("button");
+
                 editar.textContent = "Editar";
+
                 editar.className = "btnEditar";
 
                 editar.onclick = function () {
+
                     editarLote(lote);
                 };
 
-                // Crear botón para eliminar
+                // Botón para eliminar
                 const eliminar = document.createElement("button");
+
                 eliminar.textContent = "Eliminar";
+
                 eliminar.className = "btnEliminar";
 
                 eliminar.onclick = function () {
+
                     eliminarLote(lote.id_lote, lote.nombre);
                 };
 
@@ -105,17 +122,23 @@ async function listarLotes() {
     } catch (error) {
 
         contenedor.textContent = "Error al cargar los lotes.";
+
         console.error(error);
     }
 }
 
 
-// Mostrar el formulario para registrar un lote nuevo
+// Mostrar el formulario de registro
 function mostrarFormulario() {
+
+    if (!esProveedor()) {
+
+        alert("Debe iniciar sesión como proveedor.");
+        return;
+    }
 
     const formulario = document.getElementById("formLote");
 
-    // Limpiar los datos anteriores
     formulario.reset();
 
     document.getElementById("id_lote").value = "";
@@ -140,32 +163,35 @@ function ocultarFormulario() {
 }
 
 
-// Recuperar la información del lote que se desea modificar
+// Recuperar los datos del lote seleccionado
 function editarLote(lote) {
 
     const formulario = document.getElementById("formLote");
 
-    // Cambiar el título del formulario
     document.getElementById("tituloFormulario").textContent =
             "Modificar lote";
 
-    // Recuperar los valores del lote seleccionado
+    // Recuperar los datos existentes
     document.getElementById("id_lote").value = lote.id_lote;
-    document.getElementById("nombre").value = lote.nombre;
-    document.getElementById("descripcion").value = lote.descripcion;
-    document.getElementById("precio").value = lote.precio_inicial;
 
-    // Adaptar las fechas de MySQL al formato datetime-local
+    document.getElementById("nombre").value = lote.nombre;
+
+    document.getElementById("descripcion").value =
+            lote.descripcion;
+
+    document.getElementById("precio").value =
+            lote.precio_inicial;
+
+    // Adaptar las fechas al formato datetime-local
     document.getElementById("inicio").value =
             lote.fecha_inicio.replace(" ", "T");
 
     document.getElementById("fin").value =
             lote.fecha_fin.replace(" ", "T");
 
-    // Mostrar el formulario con los datos recuperados
+    // Mostrar el formulario
     formulario.hidden = false;
 
-    // Desplazar la pantalla hacia el formulario
     formulario.scrollIntoView({
         behavior: "smooth"
     });
@@ -175,18 +201,27 @@ function editarLote(lote) {
 // Registrar o modificar un lote
 async function guardarLote(evento) {
 
-    // Evitar que el navegador recargue la página
     evento.preventDefault();
 
-    // Obtener los datos del formulario
+    // Verificar el tipo de participante
+    if (!esProveedor()) {
+
+        alert("Debe iniciar sesión como proveedor.");
+        return;
+    }
+
+    // Recuperar la información del formulario
     const id = document.getElementById("id_lote").value;
+
     const nombre = document.getElementById("nombre").value.trim();
 
     const descripcion =
             document.getElementById("descripcion").value.trim();
 
     const precio = document.getElementById("precio").value;
+
     const inicio = document.getElementById("inicio").value;
+
     const fin = document.getElementById("fin").value;
 
     // Validar los campos obligatorios
@@ -196,7 +231,7 @@ async function guardarLote(evento) {
         return;
     }
 
-    // Validar el precio inicial
+    // Validar el precio
     if (Number(precio) <= 0) {
 
         alert("El precio debe ser mayor a cero.");
@@ -210,7 +245,7 @@ async function guardarLote(evento) {
         return;
     }
 
-    // Preparar los parámetros para el Servlet
+    // Preparar los parámetros de la solicitud
     const datos = new URLSearchParams();
 
     datos.append("nombre", nombre);
@@ -222,21 +257,24 @@ async function guardarLote(evento) {
     // Seleccionar el Servlet correspondiente
     let servlet = "registrarlote";
 
-    // Si existe un identificador se realiza una modificación
+    // Si existe un identificador se modifica el lote
     if (id !== "") {
 
         datos.append("id_lote", id);
+
         servlet = "modificarlote";
     }
 
-    // Desactivar el botón para evitar envíos repetidos
-    const boton = document.querySelector("#formLote button[type='submit']");
+    // Evitar solicitudes repetidas
+    const boton = document.querySelector(
+            "#formLote button[type='submit']"
+            );
 
     boton.disabled = true;
 
     try {
 
-        // Enviar la información mediante POST
+        // Enviar los datos al servidor
         const respuesta = await fetch(servlet, {
             method: "POST",
             body: datos
@@ -250,48 +288,58 @@ async function guardarLote(evento) {
 
             ocultarFormulario();
 
-            // Actualizar el listado sin recargar la página
             await listarLotes();
 
         } else {
 
             alert(resultado.error || "No se pudo guardar el lote.");
+
+            // Actualizar la sesión si ha vencido
+            if (respuesta.status === 401) {
+                await consultarSesion();
+            }
         }
 
     } catch (error) {
 
-        alert("No se pudo confirmar la operación. Revisa el listado.");
+        alert("No se pudo confirmar la operación.");
+
         console.error(error);
 
     } finally {
 
-        // Habilitar nuevamente el botón
         boton.disabled = false;
     }
 }
 
 
-// Eliminar un lote de subasta
+// Eliminar un lote
 async function eliminarLote(id, nombre) {
 
-    // Solicitar confirmación al usuario
+    // Verificar el tipo de participante
+    if (!esProveedor()) {
+
+        alert("Debe iniciar sesión como proveedor.");
+        return;
+    }
+
+    // Solicitar confirmación
     const confirmar = confirm(
             "¿Desea eliminar el lote " + nombre + "?"
             );
 
-    // Cancelar la operación si el usuario no acepta
     if (!confirmar) {
         return;
     }
 
-    // Preparar el identificador del lote
+    // Preparar el identificador
     const datos = new URLSearchParams();
 
     datos.append("id_lote", id);
 
     try {
 
-        // Enviar la solicitud de eliminación
+        // Solicitar la eliminación al Servlet
         const respuesta = await fetch("eliminarlote", {
             method: "POST",
             body: datos
@@ -303,31 +351,57 @@ async function eliminarLote(id, nombre) {
 
             alert(resultado.mensaje);
 
-            // Cerrar el formulario si se estaba editando ese lote
-            if (document.getElementById("id_lote").value === String(id)) {
+            // Cerrar el formulario si estaba editando el mismo lote
+            if (document.getElementById("id_lote").value
+                    === String(id)) {
+
                 ocultarFormulario();
             }
 
-            // Actualizar los registros
+            // Actualizar el listado
             await listarLotes();
 
         } else {
 
             alert(resultado.error || "No se pudo eliminar el lote.");
+
+            if (respuesta.status === 401) {
+                await consultarSesion();
+            }
         }
 
     } catch (error) {
 
-        alert("No se pudo confirmar la eliminación. Revisa el listado.");
+        alert("No se pudo confirmar la eliminación.");
+
         console.error(error);
     }
 }
 
 
-// Asociar el formulario con la función de registro y modificación
+// Asociar el formulario con la función de guardado
 document.getElementById("formLote")
         .addEventListener("submit", guardarLote);
 
+// El listado inicial se ejecuta desde sesion.js
+// después de consultar la sesión del participante.
+// Actualizar automáticamente los lotes cada 5 segundos
+setInterval(function () {
 
-// Consultar los lotes al iniciar la página
-listarLotes();
+    // Consultar únicamente si la pestaña está visible
+    if (!document.hidden) {
+
+        listarLotes();
+    }
+
+}, 5000);
+
+
+// Actualizar al regresar a la pestaña
+document.addEventListener("visibilitychange", function () {
+
+    if (!document.hidden) {
+
+        listarLotes();
+    }
+});

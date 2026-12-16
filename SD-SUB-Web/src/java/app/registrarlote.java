@@ -111,10 +111,17 @@ public class registrarlote extends HttpServlet {
                 try (Connection conn = DriverManager.getConnection(
                         CADENA_CONEX, USUARIO, PWD); PreparedStatement stm = conn.prepareStatement(query)) {
 
-                    // Identificador del proveedor de prueba.
-                    // Posteriormente se obtendrá de la sesión del usuario.
-                    stm.setInt(1, 1);
+                    // Obtener el proveedor autenticado
+                    int idProveedor = Sesion.obtenerProveedor(
+                            request, response, conn);
 
+                    // Detener la operación si no tiene permisos
+                    if (idProveedor == 0) {
+                        return;
+                    }
+
+                    // Asignar el propietario del lote
+                    stm.setInt(1, idProveedor);
                     // Asignar los valores a los parámetros de la consulta
                     stm.setString(2, nombre.trim());
                     stm.setString(3, descripcion.trim());

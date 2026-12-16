@@ -121,9 +121,16 @@ public class modificarlote extends HttpServlet {
                     stm.setObject(5, cierre);
                     stm.setInt(6, id_lote);
 
-                    // Proveedor temporal de prueba
-                    stm.setInt(7, 1);
+                    // Verificar el proveedor autenticado
+                    int idProveedor = Sesion.obtenerProveedor(
+                            request, response, conn);
 
+                    if (idProveedor == 0) {
+                        return;
+                    }
+
+                    // Permitir modificar únicamente sus propios lotes
+                    stm.setInt(7, idProveedor);
                     // Ejecutar la actualización
                     int resultado = stm.executeUpdate();
 

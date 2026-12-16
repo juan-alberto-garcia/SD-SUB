@@ -1,3 +1,4 @@
+/* Configuración general */
 
 * {
     box-sizing: border-box;
@@ -9,7 +10,14 @@ body {
     color: #263238;
 }
 
+/* Ocultar elementos que no están disponibles */
+
+[hidden] {
+    display: none !important;
+}
+
 /* Encabezado divH */
+
 #divH {
     height: 80px;
     background-color: #f4d6e2;
@@ -25,7 +33,8 @@ body {
     font-size: 30px;
 }
 
-/* Contenedor de menu y contenido */
+/* Contenedor del menú y contenido */
+
 #contenedor {
     display: flex;
     gap: 28px;
@@ -34,7 +43,8 @@ body {
     background-color: #dceefa;
 }
 
-/* Menu lateral divM */
+/* Menú lateral divM */
+
 #divM {
     width: 240px;
     flex-shrink: 0;
@@ -70,12 +80,55 @@ body {
     background-color: #b9df9e;
 }
 
+/* Información del participante */
+
+#cuenta {
+    border-top: 1px solid #86ac70;
+    margin-top: 20px;
+    padding-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+#cuenta h3 {
+    text-align: center;
+}
+
+#datosSesion {
+    text-align: center;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* Botones del menú de participantes */
+
+#cuenta button {
+    width: 100%;
+    margin: 5px 0;
+}
+
+#abrirRegistro {
+    background-color: #fff8f0;
+    border-color: #a89680;
+}
+
+#cerrarSesion {
+    background-color: #f5b7b1;
+    border-color: #c77b74;
+}
+
+#cerrarSesion:hover {
+    background-color: #ed9690;
+}
+
 /* Contenido principal divC */
+
 #divC {
     flex: 1;
+    min-width: 0;
     background-color: #ffeedb;
     border: 2px solid #222;
     padding: 35px 45px;
+    overflow-wrap: anywhere;
 }
 
 #divC h2 {
@@ -83,7 +136,8 @@ body {
     margin-top: 0;
 }
 
-/* Pie de pagina divF */
+/* Pie de página divF */
+
 #divF {
     height: 50px;
     background-color: #83b6ed;
@@ -98,16 +152,6 @@ body {
     font-weight: bold;
 }
 
-/* Adaptacion a pantallas pequenas */
-@media (max-width: 700px) {
-    #contenedor {
-        flex-direction: column;
-    }
-
-    #divM {
-        width: 100%;
-    }
-}
 /* Listado de lotes */
 
 .producto {
@@ -150,9 +194,10 @@ body {
 .programado {
     color: #175da8;
 }
-/* Formulario de registro */
 
-#formLote {
+/* Formularios de lotes y participantes */
+
+form {
     background-color: #fff8f0;
     border: 1px solid #c9ad91;
     border-radius: 6px;
@@ -160,14 +205,15 @@ body {
     margin-bottom: 20px;
 }
 
-#formLote label {
+form label {
     display: block;
     margin-top: 12px;
     margin-bottom: 5px;
 }
 
-#formLote input,
-#formLote textarea {
+form input,
+form textarea,
+form select {
     width: 100%;
     padding: 10px;
     border: 1px solid #aaa;
@@ -176,12 +222,25 @@ body {
     font-size: 16px;
 }
 
-#formLote textarea {
+form textarea {
     min-height: 80px;
     resize: vertical;
 }
 
-#divC button {
+/* Formularios de autenticación */
+
+#formInicio,
+#formRegistro {
+    max-width: 540px;
+}
+
+#divC form h2 {
+    font-size: 24px;
+}
+
+/* Botones generales */
+
+button {
     background-color: #b9df9e;
     border: 1px solid #73965e;
     border-radius: 5px;
@@ -191,9 +250,15 @@ body {
     font-size: 16px;
 }
 
-#divC button:hover {
+button:hover {
     background-color: #a2cf83;
 }
+
+button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
 /* Botón para modificar lotes */
 
 #divC .btnEditar {
@@ -215,4 +280,60 @@ body {
 
 #divC .btnEliminar:hover {
     background-color: #ed9690;
+}
+
+/* Mensajes de registro e inicio de sesión */
+
+#mensajeSesion {
+    color: #225627;
+    font-weight: bold;
+}
+
+#mensajeSesion:empty {
+    margin: 0;
+}
+
+#mensajeSesion.error {
+    color: #942419;
+}
+
+/* Adaptación a pantallas pequeñas */
+
+@media (max-width: 700px) {
+
+    #divH {
+        height: auto;
+        padding: 12px;
+        gap: 12px;
+    }
+
+    #divH h1 {
+        font-size: 22px;
+        white-space: nowrap;
+    }
+
+    #contenedor {
+        flex-direction: column;
+        padding: 12px;
+        gap: 12px;
+    }
+
+    #divM {
+        width: 100%;
+    }
+
+    #divC {
+        padding: 16px;
+    }
+
+    #divC h2 {
+        font-size: 26px;
+    }
+
+    #divF {
+        height: auto;
+        min-height: 50px;
+        padding: 8px;
+        text-align: center;
+    }
 }

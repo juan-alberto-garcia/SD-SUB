@@ -82,9 +82,16 @@ public class eliminarlote extends HttpServlet {
                     // Asignar el identificador del lote
                     stm.setInt(1, id_lote);
 
-                    // Proveedor temporal de prueba
-                    stm.setInt(2, 1);
+                    // Verificar el proveedor autenticado
+                    int idProveedor = Sesion.obtenerProveedor(
+                            request, response, conn);
 
+                    if (idProveedor == 0) {
+                        return;
+                    }
+
+                    // Permitir eliminar únicamente sus propios lotes
+                    stm.setInt(2, idProveedor);
                     // Ejecutar la eliminación
                     int resultado = stm.executeUpdate();
 
