@@ -1,114 +1,37 @@
 # SD-SUB
 
-**Sistema Distribuido de Subastas y Licitaciones en Línea**
+**Sistema Distribuido de Subastas y Licitaciones en Línea**  
+Sistemas Distribuidos · Ingeniería en Computación
 
-## Descripción
+SD-SUB permite que un proveedor publique lotes y que los compradores consulten el catálogo desde otro navegador. Cada lote muestra descripción, precio inicial, fechas de apertura y cierre, y estado.
 
-Aplicación web para la gestión de subastas en línea. Permite registrar participantes, administrar lotes de productos, realizar ofertas y consultar los resultados de las subastas.
+## Guías
 
-El sistema utiliza un servicio auxiliar desarrollado en Java para validar tokens de puja rápida y registrar temporalmente las ofertas recibidas antes de su almacenamiento definitivo.
+- [Instalación y uso](Documentacion/Manual.md) — MySQL, NetBeans, Tomcat y manejo de cuentas.
+- [Documentación técnica](Documentacion/Tecnica.md) — arquitectura, archivos Java, rutas HTTP y modelo de datos.
+- [Pruebas y demostración](Documentacion/Pruebas.md) — dos navegadores, permisos, persistencia y diagnóstico de conexión.
+- [Script de creación de la base de datos](BaseDatos/subastas_2627.sql)
 
-## Tecnologías
+## Alcance actual
 
-### Frontend
-- HTML5
-- CSS3
-- JavaScript
-- Fetch API y async/await
+| Participante | Operaciones |
+| --- | --- |
+| Visitante | Consultar lotes, crear cuenta e iniciar sesión. |
+| Comprador | Consultar el catálogo y cerrar sesión. |
+| Proveedor | Consultar y registrar lotes. Puede editar o eliminar sus propios lotes mientras estén programados. |
 
-### Backend
-- Java 21
-- Jakarta Servlets
-- Gson
-- Apache Tomcat 10.1
-- Apache Ant
+El navegador consulta el catálogo cada cinco segundos mientras la pestaña está visible. Al volver a la pestaña, solicita los datos de nuevo.
 
-### Servicio auxiliar
-- Java
-- HTTP
-- JSON
+El esquema incluye tablas para pujas y resultados. Quedan pendientes el registro de ofertas, la gestión de pujas concurrentes, los cambios automáticos de estado, la adjudicación, la exportación del historial y el servicio auxiliar de puja rápida.
 
-### Base de datos
-- MySQL 8.4
-- JDBC
-- MySQL Connector/J
-- InnoDB
+## Ejecución local
 
-## Funcionalidades
+1. Preparar MySQL 8.4 con el esquema `subastas_2627`, el usuario `sd_sub_app` y la variable de entorno `SDSUB_DB_CONTRASENA` según el [manual](Documentacion/Manual.md).
+2. Abrir `SD-SUB-Web` en NetBeans con JDK 21 y Apache Tomcat 10.1. Ejecutar **Clean and Build** y luego **Run**.
+3. Abrir [SD-SUB en el puerto 8085](http://localhost:8085/SD-SUB-Web/) y comprobar el [listado JSON](http://localhost:8085/SD-SUB-Web/listalotes).
 
-- Registro y autenticación de participantes.
-- Administración de lotes de subasta.
-- Registro y validación de pujas.
-- Control de transacciones concurrentes.
-- Cierre de subastas y adjudicación.
-- Consulta y exportación del historial.
+## Diseño inicial
 
-## Entorno de desarrollo
+La [maqueta](Documentacion/imagenes/Maqueta.png) y la [primera interfaz](Documentacion/imagenes/interfaz.jpg) corresponden al inicio del desarrollo.
 
-- Windows 11.
-- Apache NetBeans 32.
-- Eclipse Temurin JDK 21.
-- Apache Tomcat 10.1.
-- MySQL Community Server 8.4.
-
-La base de datos se desarrollará inicialmente en una instancia local por el momento.
-
-## Organización del proyecto
-
-La estructura prevista contempla:
-
-- `SD-SUB-Web/`: aplicación web y Servlets.
-- `SD-SUB-Servicio/`: servicio auxiliar Java.
-- `BaseDatos/`: scripts de creación y configuración de la base de datos.
-- `Documentacion/`: documentación técnica.
-- `Pruebas/`: verificaciones del sistema.
-
-## Diseño e interfaz
-
-Las imágenes de referencia del proyecto se guardarán en `Documentacion/imagenes/`.
-
-### Maqueta inicial
-
-Representación del diseño y la arquitectura propuesta
-para el sistema distribuido de subastas.
-
-![Maqueta inicial](Documentacion/imagenes/Maqueta.png)
-
-### Interfaz inicial
-
-Primera implementación de la interfaz web mediante
-HTML5 y CSS3, desplegada en Apache Tomcat.
-
-![Interfaz inicial](Documentacion/imagenes/interfaz.jpg)
-
-- `Maqueta.png` corresponde a la maqueta propuesta.
-- `interfaz.jpg` corresponde a la captura de la primera versión funcional de SD-SUB ejecutada en Tomcat.
-
-## Base de datos
-
-El sistema utiliza MySQL como gestor de base de datos relacional para el almacenamiento de la información.
-
-### Tablas
-
-| Tabla | Descripción |
-|---|---|
-| participantes | Registro de compradores y proveedores. |
-| lotes_subasta | Información de los artículos en subasta. |
-| pujas | Registro de las ofertas realizadas. |
-| transacciones_cierre | Resultados y adjudicaciones de las subastas. |
-
-### Diagrama entidad-relación
-
-![Diagrama entidad-relación](Documentacion/imagenes/diagrama-er.png)
-
-### Script de creación
-
-El siguiente archivo contiene las instrucciones SQL para
-crear la base de datos, sus tablas y restricciones de integridad.
-
-[Script SQL](BaseDatos/subastas_2627.sql)
-
-
-## Desarrollo
-
-El proyecto se desarrolla por módulos. Cada funcionalidad se implementa, prueba y documenta.
+![Diagrama entidad-relación de SD-SUB](Documentacion/imagenes/diagrama-er.png)
