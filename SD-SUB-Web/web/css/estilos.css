@@ -150,3 +150,47 @@ body {
 .programado {
     color: #175da8;
 }
+/* Formulario de registro */
+
+#formLote {
+    background-color: #fff8f0;
+    border: 1px solid #c9ad91;
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+#formLote label {
+    display: block;
+    margin-top: 12px;
+    margin-bottom: 5px;
+}
+
+#formLote input,
+#formLote textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+}
+
+#formLote textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+#divC button {
+    background-color: #b9df9e;
+    border: 1px solid #73965e;
+    border-radius: 5px;
+    padding: 10px 18px;
+    margin: 12px 0;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+#divC button:hover {
+    background-color: #a2cf83;
+}

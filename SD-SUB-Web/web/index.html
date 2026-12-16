@@ -6,7 +6,7 @@
         <title>SD-SUB | Subastas en línea</title>
         <link rel="stylesheet" href="css/estilos.css">
     </head>
-    
+
     <body>
 
         <!-- Encabezado -->
@@ -30,9 +30,44 @@
 
             <!-- Contenido principal -->
             <div id="divC">
+
                 <h2>Lotes de subasta</h2>
 
+                <button type="button" onclick="mostrarFormulario()">
+                    Registrar lote
+                </button>
+
+                <!-- Formulario de registro -->
+                <form id="formLote" hidden>
+
+                    <h3>Registrar lote</h3>
+
+                    <label for="nombre">Nombre del lote</label>
+                    <input type="text" id="nombre" maxlength="100" required>
+
+                    <label for="descripcion">Descripción</label>
+                    <textarea id="descripcion" required></textarea>
+
+                    <label for="precio">Precio inicial</label>
+                    <input type="number" id="precio"
+                           min="0.01" step="0.01" required>
+
+                    <label for="inicio">Fecha de apertura</label>
+                    <input type="datetime-local" id="inicio" required>
+
+                    <label for="fin">Fecha de cierre</label>
+                    <input type="datetime-local" id="fin" required>
+
+                    <button type="submit">Guardar</button>
+
+                    <button type="button" onclick="ocultarFormulario()">
+                        Cancelar
+                    </button>
+
+                </form>
+
                 <div id="listaLotes"></div>
+
             </div>
         </div>
 
@@ -40,7 +75,6 @@
         <div id="divF">
             <p>Sistema de subastas y licitaciones en línea</p>
         </div>
-
+        <script src="js/lotes.js"></script>
     </body>
-    <script src="js/lotes.js"></script>
 </html>
