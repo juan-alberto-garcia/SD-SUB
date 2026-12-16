@@ -40,7 +40,9 @@
                 <!-- Formulario de registro -->
                 <form id="formLote" hidden>
 
-                    <h3>Registrar lote</h3>
+                    <h3 id="tituloFormulario">Registrar lote</h3>
+
+                    <input type="hidden" id="id_lote">
 
                     <label for="nombre">Nombre del lote</label>
                     <input type="text" id="nombre" maxlength="100" required>
@@ -53,10 +55,10 @@
                            min="0.01" step="0.01" required>
 
                     <label for="inicio">Fecha de apertura</label>
-                    <input type="datetime-local" id="inicio" required>
+                    <input type="datetime-local" id="inicio" step="1" required>
 
                     <label for="fin">Fecha de cierre</label>
-                    <input type="datetime-local" id="fin" required>
+                    <input type="datetime-local" id="fin" step="1" required>
 
                     <button type="submit">Guardar</button>
 

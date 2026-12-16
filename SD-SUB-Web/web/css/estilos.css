@@ -194,3 +194,25 @@ body {
 #divC button:hover {
     background-color: #a2cf83;
 }
+/* Botón para modificar lotes */
+
+#divC .btnEditar {
+    background-color: #a9d4f5;
+    border: 1px solid #6595bc;
+    margin-right: 10px;
+}
+
+#divC .btnEditar:hover {
+    background-color: #83b6ed;
+}
+
+/* Botón para eliminar lotes */
+
+#divC .btnEliminar {
+    background-color: #f5b7b1;
+    border: 1px solid #c77b74;
+}
+
+#divC .btnEliminar:hover {
+    background-color: #ed9690;
+}

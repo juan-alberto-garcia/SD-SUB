@@ -1,52 +1,49 @@
 /*
- * Consulta y registro de lotes de subasta.
- * Comunicación con los Servlets mediante Fetch.
+ * Sistema de Subastas y Licitaciones
+ * Operaciones CRUD de lotes mediante Fetch.
  */
 
-// Obtener los lotes registrados en la base de datos
+// Consultar los lotes registrados
 async function listarLotes() {
 
-    // Contenedor donde se mostrarán los productos
     const contenedor = document.getElementById("listaLotes");
 
     try {
 
-        // Solicitar los datos al Servlet listalotes
+        // Solicitar los registros al Servlet
         const respuesta = await fetch("listalotes");
 
-        // Verificar que la solicitud sea correcta
         if (!respuesta.ok) {
             throw new Error("Error al consultar los lotes");
         }
 
-        // Convertir la respuesta JSON en objetos JavaScript
+        // Convertir la respuesta JSON
         const lotes = await respuesta.json();
 
-        // Limpiar el contenido anterior para evitar duplicados
+        // Limpiar el listado anterior
         contenedor.replaceChildren();
 
-        // Comprobar si existen lotes registrados
+        // Verificar si existen registros
         if (lotes.length === 0) {
             contenedor.textContent = "No hay lotes registrados.";
             return;
         }
 
-        // Recorrer cada lote recibido del servidor
+        // Recorrer los lotes recuperados
         for (const lote of lotes) {
 
-            // Crear el contenedor individual del producto
             const producto = document.createElement("div");
             producto.className = "producto";
 
-            // Mostrar el nombre del lote
+            // Nombre del producto
             const nombre = document.createElement("h3");
             nombre.textContent = lote.nombre;
 
-            // Mostrar la descripción
+            // Descripción del producto
             const descripcion = document.createElement("p");
             descripcion.textContent = lote.descripcion;
 
-            // Mostrar el precio en moneda mexicana
+            // Precio inicial en moneda mexicana
             const precio = document.createElement("p");
             precio.className = "precio";
 
@@ -56,24 +53,50 @@ async function listarLotes() {
                         currency: "MXN"
                     });
 
-            // Mostrar la fecha de apertura
+            // Fecha de apertura
             const inicio = document.createElement("p");
             inicio.textContent = "Fecha de apertura: "
                     + lote.fecha_inicio;
 
-            // Mostrar la fecha de cierre
+            // Fecha de cierre
             const fin = document.createElement("p");
             fin.textContent = "Fecha de cierre: "
                     + lote.fecha_fin;
 
-            // Mostrar el estado del lote
+            // Estado de la subasta
             const estado = document.createElement("p");
             estado.className = "estado " + lote.estado;
             estado.textContent = "Estado: " + lote.estado;
 
-            // Agregar los elementos al producto
+            // Agregar la información al producto
             producto.append(nombre, descripcion, precio,
                     inicio, fin, estado);
+
+            // Solamente los lotes programados del proveedor
+            // de prueba pueden modificarse o eliminarse
+            if (lote.estado === "programado"
+                    && lote.id_proveedor === 1) {
+
+                // Crear botón para modificar
+                const editar = document.createElement("button");
+                editar.textContent = "Editar";
+                editar.className = "btnEditar";
+
+                editar.onclick = function () {
+                    editarLote(lote);
+                };
+
+                // Crear botón para eliminar
+                const eliminar = document.createElement("button");
+                eliminar.textContent = "Eliminar";
+                eliminar.className = "btnEliminar";
+
+                eliminar.onclick = function () {
+                    eliminarLote(lote.id_lote, lote.nombre);
+                };
+
+                producto.append(editar, eliminar);
+            }
 
             // Incorporar el producto al listado
             contenedor.appendChild(producto);
@@ -81,17 +104,26 @@ async function listarLotes() {
 
     } catch (error) {
 
-        // Mostrar un mensaje si falla la consulta
         contenedor.textContent = "Error al cargar los lotes.";
         console.error(error);
     }
 }
 
 
-// Mostrar el formulario de registro
+// Mostrar el formulario para registrar un lote nuevo
 function mostrarFormulario() {
 
-    document.getElementById("formLote").hidden = false;
+    const formulario = document.getElementById("formLote");
+
+    // Limpiar los datos anteriores
+    formulario.reset();
+
+    document.getElementById("id_lote").value = "";
+
+    document.getElementById("tituloFormulario").textContent =
+            "Registrar lote";
+
+    formulario.hidden = false;
 }
 
 
@@ -101,45 +133,84 @@ function ocultarFormulario() {
     const formulario = document.getElementById("formLote");
 
     formulario.reset();
+
+    document.getElementById("id_lote").value = "";
+
     formulario.hidden = true;
 }
 
 
-// Registrar un nuevo lote de subasta
-async function registrarLote(evento) {
+// Recuperar la información del lote que se desea modificar
+function editarLote(lote) {
+
+    const formulario = document.getElementById("formLote");
+
+    // Cambiar el título del formulario
+    document.getElementById("tituloFormulario").textContent =
+            "Modificar lote";
+
+    // Recuperar los valores del lote seleccionado
+    document.getElementById("id_lote").value = lote.id_lote;
+    document.getElementById("nombre").value = lote.nombre;
+    document.getElementById("descripcion").value = lote.descripcion;
+    document.getElementById("precio").value = lote.precio_inicial;
+
+    // Adaptar las fechas de MySQL al formato datetime-local
+    document.getElementById("inicio").value =
+            lote.fecha_inicio.replace(" ", "T");
+
+    document.getElementById("fin").value =
+            lote.fecha_fin.replace(" ", "T");
+
+    // Mostrar el formulario con los datos recuperados
+    formulario.hidden = false;
+
+    // Desplazar la pantalla hacia el formulario
+    formulario.scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+
+// Registrar o modificar un lote
+async function guardarLote(evento) {
 
     // Evitar que el navegador recargue la página
     evento.preventDefault();
 
-    // Obtener los datos ingresados en el formulario
+    // Obtener los datos del formulario
+    const id = document.getElementById("id_lote").value;
     const nombre = document.getElementById("nombre").value.trim();
-    const descripcion = document.getElementById("descripcion").value.trim();
+
+    const descripcion =
+            document.getElementById("descripcion").value.trim();
+
     const precio = document.getElementById("precio").value;
     const inicio = document.getElementById("inicio").value;
     const fin = document.getElementById("fin").value;
 
-    // Verificar que los campos estén completos
+    // Validar los campos obligatorios
     if (!nombre || !descripcion || !precio || !inicio || !fin) {
 
         alert("Todos los campos son obligatorios.");
         return;
     }
 
-    // Validar que el precio sea positivo
+    // Validar el precio inicial
     if (Number(precio) <= 0) {
 
-        alert("El precio inicial debe ser mayor a cero.");
+        alert("El precio debe ser mayor a cero.");
         return;
     }
 
-    // Validar que el cierre sea posterior a la apertura
+    // Validar las fechas
     if (fin <= inicio) {
 
         alert("La fecha de cierre debe ser posterior a la apertura.");
         return;
     }
 
-    // Preparar los parámetros que recibirá el Servlet
+    // Preparar los parámetros para el Servlet
     const datos = new URLSearchParams();
 
     datos.append("nombre", nombre);
@@ -148,27 +219,35 @@ async function registrarLote(evento) {
     datos.append("inicio", inicio);
     datos.append("fin", fin);
 
+    // Seleccionar el Servlet correspondiente
+    let servlet = "registrarlote";
+
+    // Si existe un identificador se realiza una modificación
+    if (id !== "") {
+
+        datos.append("id_lote", id);
+        servlet = "modificarlote";
+    }
+
     // Desactivar el botón para evitar envíos repetidos
     const boton = document.querySelector("#formLote button[type='submit']");
+
     boton.disabled = true;
 
     try {
 
-        // Enviar los datos al Servlet mediante POST
-        const respuesta = await fetch("registrarlote", {
+        // Enviar la información mediante POST
+        const respuesta = await fetch(servlet, {
             method: "POST",
             body: datos
         });
 
-        // Obtener la respuesta del servidor
         const resultado = await respuesta.json();
 
-        // Comprobar si el registro fue exitoso
         if (respuesta.ok) {
 
             alert(resultado.mensaje);
 
-            // Limpiar y ocultar el formulario
             ocultarFormulario();
 
             // Actualizar el listado sin recargar la página
@@ -176,28 +255,79 @@ async function registrarLote(evento) {
 
         } else {
 
-            // Mostrar el error enviado por el Servlet
-            alert(resultado.error || "No se pudo registrar el lote.");
+            alert(resultado.error || "No se pudo guardar el lote.");
         }
 
     } catch (error) {
 
-        // Manejar errores de comunicación con el servidor
-        alert("No se pudo confirmar el registro. Revisa el listado.");
+        alert("No se pudo confirmar la operación. Revisa el listado.");
         console.error(error);
 
     } finally {
 
-        // Habilitar nuevamente el botón Guardar
+        // Habilitar nuevamente el botón
         boton.disabled = false;
     }
 }
 
 
-// Asociar el envío del formulario con la función de registro
+// Eliminar un lote de subasta
+async function eliminarLote(id, nombre) {
+
+    // Solicitar confirmación al usuario
+    const confirmar = confirm(
+            "¿Desea eliminar el lote " + nombre + "?"
+            );
+
+    // Cancelar la operación si el usuario no acepta
+    if (!confirmar) {
+        return;
+    }
+
+    // Preparar el identificador del lote
+    const datos = new URLSearchParams();
+
+    datos.append("id_lote", id);
+
+    try {
+
+        // Enviar la solicitud de eliminación
+        const respuesta = await fetch("eliminarlote", {
+            method: "POST",
+            body: datos
+        });
+
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok) {
+
+            alert(resultado.mensaje);
+
+            // Cerrar el formulario si se estaba editando ese lote
+            if (document.getElementById("id_lote").value === String(id)) {
+                ocultarFormulario();
+            }
+
+            // Actualizar los registros
+            await listarLotes();
+
+        } else {
+
+            alert(resultado.error || "No se pudo eliminar el lote.");
+        }
+
+    } catch (error) {
+
+        alert("No se pudo confirmar la eliminación. Revisa el listado.");
+        console.error(error);
+    }
+}
+
+
+// Asociar el formulario con la función de registro y modificación
 document.getElementById("formLote")
-        .addEventListener("submit", registrarLote);
+        .addEventListener("submit", guardarLote);
 
 
-// Consultar los lotes al cargar la página
+// Consultar los lotes al iniciar la página
 listarLotes();
